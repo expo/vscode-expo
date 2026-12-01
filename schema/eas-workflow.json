@@ -734,6 +734,43 @@
           "additionalProperties": false,
           "markdownDescription": "If provided, the workflow will be triggered by comments on pull requests. Use `${{ github.event.comment.body }}` to access the comment body."
         },
+        "issue_comment": {
+          "description": "If provided, the workflow will be triggered by comments on issues. Use `${{ github.event.comment.body }}` to access the comment body.",
+          "type": "object",
+          "properties": {
+            "types": {
+              "default": [
+                "created"
+              ],
+              "description": "Describes the types of issue comment events that will trigger the workflow. By default the workflow will be triggered when a comment is created on an issue.",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "created",
+                  "edited",
+                  "deleted"
+                ]
+              },
+              "markdownDescription": "Describes the types of issue comment events that will trigger the workflow. By default the workflow will be triggered when a comment is created on an issue."
+            },
+            "if": {
+              "description": "Condition evaluated when this trigger would start a workflow run. A falsy result means no run is created. Retries of an existing run bypass the condition. Accepts a boolean or an expression, with or without the ${{ }} wrapper, e.g. `${{ !github.event.pull_request.draft }}`. `workflow.id` and `workflow.url` are not yet available at this point and evaluate to undefined.",
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string",
+                  "maxLength": 250
+                }
+              ],
+              "markdownDescription": "Condition evaluated when this trigger would start a workflow run. A falsy result means no run is created. Retries of an existing run bypass the condition. Accepts a boolean or an expression, with or without the ${{ }} wrapper, e.g. `${{ !github.event.pull_request.draft }}`. `workflow.id` and `workflow.url` are not yet available at this point and evaluate to undefined."
+            }
+          },
+          "additionalProperties": false,
+          "markdownDescription": "If provided, the workflow will be triggered by comments on issues. Use `${{ github.event.comment.body }}` to access the comment body."
+        },
         "app_store_connect": {
           "description": "If provided, the workflow will be triggered by the specified App Store Connect events.",
           "type": "object",
