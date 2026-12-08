@@ -1208,52 +1208,514 @@
                 "markdownDescription": "VM image to use for the job. See https://docs.expo.dev/build-reference/infrastructure/ for available images."
               },
               "params": {
-                "type": "object",
-                "properties": {
-                  "platform": {
-                    "anyOf": [
-                      {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "platform": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "ios",
+                              "android"
+                            ]
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ],
+                        "description": "Platform to build for.",
+                        "markdownDescription": "Platform to build for."
+                      },
+                      "profile": {
+                        "default": "production",
+                        "description": "Build profile name to use.",
                         "type": "string",
-                        "enum": [
-                          "ios",
-                          "android"
-                        ]
+                        "markdownDescription": "Build profile name to use."
+                      },
+                      "message": {
+                        "description": "Message attached to the build.",
+                        "type": [
+                          "number",
+                          "string"
+                        ],
+                        "markdownDescription": "Message attached to the build."
+                      },
+                      "refresh_ad_hoc_provisioning_profile": {
+                        "description": "When true on an iOS internal ad-hoc build with remote credentials, refreshes the managed ad-hoc provisioning profile from App Store Connect on the worker before the build starts.",
+                        "type": [
+                          "boolean",
+                          "string",
+                          "number"
+                        ],
+                        "markdownDescription": "When true on an iOS internal ad-hoc build with remote credentials, refreshes the managed ad-hoc provisioning profile from App Store Connect on the worker before the build starts."
+                      },
+                      "builder": {
+                        "not": {}
+                      }
+                    },
+                    "required": [
+                      "platform"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "platform": {
+                            "type": "string",
+                            "const": "ios",
+                            "description": "Platform to build for.",
+                            "markdownDescription": "Platform to build for."
+                          },
+                          "builder": {
+                            "type": "string",
+                            "const": "xcode",
+                            "description": "Builds a native project with Xcode or Gradle. The job takes its settings from these parameters and does not read eas.json.",
+                            "markdownDescription": "Builds a native project with Xcode or Gradle. The job takes its settings from these parameters and does not read eas.json."
+                          },
+                          "xcode_scheme": {
+                            "description": "Shared scheme to build. Defaults to the first by name of the shared schemes that build an application.",
+                            "type": [
+                              "number",
+                              "string"
+                            ],
+                            "markdownDescription": "Shared scheme to build. Defaults to the first by name of the shared schemes that build an application."
+                          },
+                          "xcode_configuration": {
+                            "description": "Xcode build configuration. Defaults to the configuration of the scheme's Archive action, or of its Run action for a simulator build.",
+                            "type": [
+                              "number",
+                              "string"
+                            ],
+                            "markdownDescription": "Xcode build configuration. Defaults to the configuration of the scheme's Archive action, or of its Run action for a simulator build."
+                          },
+                          "xcode_project_file": {
+                            "description": "The .xcworkspace or .xcodeproj to build, relative to \"project_directory\", or from the repository root when it starts with \"/\". Needed when the directory holds more than one.",
+                            "type": [
+                              "number",
+                              "string"
+                            ],
+                            "markdownDescription": "The .xcworkspace or .xcodeproj to build, relative to \"project_directory\", or from the repository root when it starts with \"/\". Needed when the directory holds more than one."
+                          },
+                          "project_directory": {
+                            "description": "Directory that holds the Xcode project or the Gradle wrapper. Relative paths like \"./ios\" or \"ios\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile/ios\" are resolved from the repository root. Defaults to the app's base directory.",
+                            "type": [
+                              "number",
+                              "string"
+                            ],
+                            "markdownDescription": "Directory that holds the Xcode project or the Gradle wrapper. Relative paths like \"./ios\" or \"ios\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile/ios\" are resolved from the repository root. Defaults to the app's base directory."
+                          },
+                          "auto_increment": {
+                            "description": "When true, EAS sets the build number (the version code on Android) to one more than the larger of the number it stores for the app and the number in the project. When EAS stores no number yet and the project has 1, the build keeps 1. When false, the build keeps the number in the project. Defaults to true for \"distribution: store\" and to false for other builds.",
+                            "type": [
+                              "boolean",
+                              "string",
+                              "number"
+                            ],
+                            "markdownDescription": "When true, EAS sets the build number (the version code on Android) to one more than the larger of the number it stores for the app and the number in the project. When EAS stores no number yet and the project has 1, the build keeps 1. When false, the build keeps the number in the project. Defaults to true for \"distribution: store\" and to false for other builds."
+                          },
+                          "message": {
+                            "description": "Message attached to the build.",
+                            "type": [
+                              "number",
+                              "string"
+                            ],
+                            "markdownDescription": "Message attached to the build."
+                          },
+                          "credentials": {
+                            "default": "remote",
+                            "description": "\"remote\" signs the build with the credentials stored on EAS for \"app_identifier\" and is the default for \"store\" and \"internal\". A simulator build is not signed: its only value is \"none\".",
+                            "type": "string",
+                            "const": "remote",
+                            "markdownDescription": "\"remote\" signs the build with the credentials stored on EAS for \"app_identifier\" and is the default for \"store\" and \"internal\". A simulator build is not signed: its only value is \"none\"."
+                          },
+                          "app_identifier": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Bundle identifier of the app.",
+                            "markdownDescription": "Bundle identifier of the app."
+                          },
+                          "distribution": {
+                            "default": "store",
+                            "description": "How the app is distributed: \"store\" (the default) for the App Store, \"internal\" for ad hoc or enterprise distribution, \"simulator\" for a build that runs in a simulator.",
+                            "type": "string",
+                            "const": "store",
+                            "markdownDescription": "How the app is distributed: \"store\" (the default) for the App Store, \"internal\" for ad hoc or enterprise distribution, \"simulator\" for a build that runs in a simulator."
+                          }
+                        },
+                        "required": [
+                          "platform",
+                          "builder",
+                          "app_identifier"
+                        ],
+                        "additionalProperties": false
                       },
                       {
-                        "type": "string"
+                        "type": "object",
+                        "properties": {
+                          "platform": {
+                            "type": "string",
+                            "const": "ios",
+                            "description": "Platform to build for.",
+                            "markdownDescription": "Platform to build for."
+                          },
+                          "builder": {
+                            "type": "string",
+                            "const": "xcode",
+                            "description": "Builds a native project with Xcode or Gradle. The job takes its settings from these parameters and does not read eas.json.",
+                            "markdownDescription": "Builds a native project with Xcode or Gradle. The job takes its settings from these parameters and does not read eas.json."
+                          },
+                          "xcode_scheme": {
+                            "description": "Shared scheme to build. Defaults to the first by name of the shared schemes that build an application.",
+                            "type": [
+                              "number",
+                              "string"
+                            ],
+                            "markdownDescription": "Shared scheme to build. Defaults to the first by name of the shared schemes that build an application."
+                          },
+                          "xcode_configuration": {
+                            "description": "Xcode build configuration. Defaults to the configuration of the scheme's Archive action, or of its Run action for a simulator build.",
+                            "type": [
+                              "number",
+                              "string"
+                            ],
+                            "markdownDescription": "Xcode build configuration. Defaults to the configuration of the scheme's Archive action, or of its Run action for a simulator build."
+                          },
+                          "xcode_project_file": {
+                            "description": "The .xcworkspace or .xcodeproj to build, relative to \"project_directory\", or from the repository root when it starts with \"/\". Needed when the directory holds more than one.",
+                            "type": [
+                              "number",
+                              "string"
+                            ],
+                            "markdownDescription": "The .xcworkspace or .xcodeproj to build, relative to \"project_directory\", or from the repository root when it starts with \"/\". Needed when the directory holds more than one."
+                          },
+                          "project_directory": {
+                            "description": "Directory that holds the Xcode project or the Gradle wrapper. Relative paths like \"./ios\" or \"ios\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile/ios\" are resolved from the repository root. Defaults to the app's base directory.",
+                            "type": [
+                              "number",
+                              "string"
+                            ],
+                            "markdownDescription": "Directory that holds the Xcode project or the Gradle wrapper. Relative paths like \"./ios\" or \"ios\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile/ios\" are resolved from the repository root. Defaults to the app's base directory."
+                          },
+                          "auto_increment": {
+                            "description": "When true, EAS sets the build number (the version code on Android) to one more than the larger of the number it stores for the app and the number in the project. When EAS stores no number yet and the project has 1, the build keeps 1. When false, the build keeps the number in the project. Defaults to true for \"distribution: store\" and to false for other builds.",
+                            "type": [
+                              "boolean",
+                              "string",
+                              "number"
+                            ],
+                            "markdownDescription": "When true, EAS sets the build number (the version code on Android) to one more than the larger of the number it stores for the app and the number in the project. When EAS stores no number yet and the project has 1, the build keeps 1. When false, the build keeps the number in the project. Defaults to true for \"distribution: store\" and to false for other builds."
+                          },
+                          "message": {
+                            "description": "Message attached to the build.",
+                            "type": [
+                              "number",
+                              "string"
+                            ],
+                            "markdownDescription": "Message attached to the build."
+                          },
+                          "credentials": {
+                            "default": "remote",
+                            "description": "\"remote\" signs the build with the credentials stored on EAS for \"app_identifier\" and is the default for \"store\" and \"internal\". A simulator build is not signed: its only value is \"none\".",
+                            "type": "string",
+                            "const": "remote",
+                            "markdownDescription": "\"remote\" signs the build with the credentials stored on EAS for \"app_identifier\" and is the default for \"store\" and \"internal\". A simulator build is not signed: its only value is \"none\"."
+                          },
+                          "app_identifier": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Bundle identifier of the app.",
+                            "markdownDescription": "Bundle identifier of the app."
+                          },
+                          "enterprise_provisioning": {
+                            "description": "Credentials that sign an internal build: \"adhoc\" for ad hoc credentials, \"universal\" for enterprise credentials. Needed when EAS stores both for \"app_identifier\". When EAS stores one of them, the build uses that one.",
+                            "type": "string",
+                            "enum": [
+                              "adhoc",
+                              "universal"
+                            ],
+                            "markdownDescription": "Credentials that sign an internal build: \"adhoc\" for ad hoc credentials, \"universal\" for enterprise credentials. Needed when EAS stores both for \"app_identifier\". When EAS stores one of them, the build uses that one."
+                          },
+                          "distribution": {
+                            "type": "string",
+                            "const": "internal",
+                            "description": "How the app is distributed: \"store\" (the default) for the App Store, \"internal\" for ad hoc or enterprise distribution, \"simulator\" for a build that runs in a simulator.",
+                            "markdownDescription": "How the app is distributed: \"store\" (the default) for the App Store, \"internal\" for ad hoc or enterprise distribution, \"simulator\" for a build that runs in a simulator."
+                          }
+                        },
+                        "required": [
+                          "platform",
+                          "builder",
+                          "app_identifier",
+                          "distribution"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "platform": {
+                            "type": "string",
+                            "const": "ios",
+                            "description": "Platform to build for.",
+                            "markdownDescription": "Platform to build for."
+                          },
+                          "builder": {
+                            "type": "string",
+                            "const": "xcode",
+                            "description": "Builds a native project with Xcode or Gradle. The job takes its settings from these parameters and does not read eas.json.",
+                            "markdownDescription": "Builds a native project with Xcode or Gradle. The job takes its settings from these parameters and does not read eas.json."
+                          },
+                          "xcode_scheme": {
+                            "description": "Shared scheme to build. Defaults to the first by name of the shared schemes that build an application.",
+                            "type": [
+                              "number",
+                              "string"
+                            ],
+                            "markdownDescription": "Shared scheme to build. Defaults to the first by name of the shared schemes that build an application."
+                          },
+                          "xcode_configuration": {
+                            "description": "Xcode build configuration. Defaults to the configuration of the scheme's Archive action, or of its Run action for a simulator build.",
+                            "type": [
+                              "number",
+                              "string"
+                            ],
+                            "markdownDescription": "Xcode build configuration. Defaults to the configuration of the scheme's Archive action, or of its Run action for a simulator build."
+                          },
+                          "xcode_project_file": {
+                            "description": "The .xcworkspace or .xcodeproj to build, relative to \"project_directory\", or from the repository root when it starts with \"/\". Needed when the directory holds more than one.",
+                            "type": [
+                              "number",
+                              "string"
+                            ],
+                            "markdownDescription": "The .xcworkspace or .xcodeproj to build, relative to \"project_directory\", or from the repository root when it starts with \"/\". Needed when the directory holds more than one."
+                          },
+                          "project_directory": {
+                            "description": "Directory that holds the Xcode project or the Gradle wrapper. Relative paths like \"./ios\" or \"ios\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile/ios\" are resolved from the repository root. Defaults to the app's base directory.",
+                            "type": [
+                              "number",
+                              "string"
+                            ],
+                            "markdownDescription": "Directory that holds the Xcode project or the Gradle wrapper. Relative paths like \"./ios\" or \"ios\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile/ios\" are resolved from the repository root. Defaults to the app's base directory."
+                          },
+                          "auto_increment": {
+                            "description": "When true, EAS sets the build number (the version code on Android) to one more than the larger of the number it stores for the app and the number in the project. When EAS stores no number yet and the project has 1, the build keeps 1. When false, the build keeps the number in the project. Defaults to true for \"distribution: store\" and to false for other builds.",
+                            "type": [
+                              "boolean",
+                              "string",
+                              "number"
+                            ],
+                            "markdownDescription": "When true, EAS sets the build number (the version code on Android) to one more than the larger of the number it stores for the app and the number in the project. When EAS stores no number yet and the project has 1, the build keeps 1. When false, the build keeps the number in the project. Defaults to true for \"distribution: store\" and to false for other builds."
+                          },
+                          "message": {
+                            "description": "Message attached to the build.",
+                            "type": [
+                              "number",
+                              "string"
+                            ],
+                            "markdownDescription": "Message attached to the build."
+                          },
+                          "distribution": {
+                            "type": "string",
+                            "const": "simulator",
+                            "description": "How the app is distributed: \"store\" (the default) for the App Store, \"internal\" for ad hoc or enterprise distribution, \"simulator\" for a build that runs in a simulator.",
+                            "markdownDescription": "How the app is distributed: \"store\" (the default) for the App Store, \"internal\" for ad hoc or enterprise distribution, \"simulator\" for a build that runs in a simulator."
+                          },
+                          "credentials": {
+                            "default": "none",
+                            "description": "\"remote\" signs the build with the credentials stored on EAS for \"app_identifier\" and is the default for \"store\" and \"internal\". A simulator build is not signed: its only value is \"none\".",
+                            "type": "string",
+                            "const": "none",
+                            "markdownDescription": "\"remote\" signs the build with the credentials stored on EAS for \"app_identifier\" and is the default for \"store\" and \"internal\". A simulator build is not signed: its only value is \"none\"."
+                          },
+                          "app_identifier": {
+                            "description": "Bundle identifier of the app.",
+                            "type": "string",
+                            "markdownDescription": "Bundle identifier of the app."
+                          }
+                        },
+                        "required": [
+                          "platform",
+                          "builder",
+                          "distribution"
+                        ],
+                        "additionalProperties": false
                       }
-                    ],
-                    "description": "Platform to build for.",
-                    "markdownDescription": "Platform to build for."
+                    ]
                   },
-                  "profile": {
-                    "default": "production",
-                    "description": "Build profile name to use.",
-                    "type": "string",
-                    "markdownDescription": "Build profile name to use."
-                  },
-                  "message": {
-                    "description": "Message attached to the build.",
-                    "type": [
-                      "number",
-                      "string"
-                    ],
-                    "markdownDescription": "Message attached to the build."
-                  },
-                  "refresh_ad_hoc_provisioning_profile": {
-                    "description": "When true on an iOS internal ad-hoc build with remote credentials, refreshes the managed ad-hoc provisioning profile from App Store Connect on the worker before the build starts.",
-                    "type": [
-                      "boolean",
-                      "string",
-                      "number"
-                    ],
-                    "markdownDescription": "When true on an iOS internal ad-hoc build with remote credentials, refreshes the managed ad-hoc provisioning profile from App Store Connect on the worker before the build starts."
+                  {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "platform": {
+                            "type": "string",
+                            "const": "android",
+                            "description": "Platform to build for.",
+                            "markdownDescription": "Platform to build for."
+                          },
+                          "builder": {
+                            "type": "string",
+                            "const": "gradle",
+                            "description": "Builds a native project with Xcode or Gradle. The job takes its settings from these parameters and does not read eas.json.",
+                            "markdownDescription": "Builds a native project with Xcode or Gradle. The job takes its settings from these parameters and does not read eas.json."
+                          },
+                          "distribution": {
+                            "default": "store",
+                            "description": "How the app is distributed: \"store\" (the default) for Google Play, \"internal\" for an APK to install directly.",
+                            "type": "string",
+                            "enum": [
+                              "store",
+                              "internal"
+                            ],
+                            "markdownDescription": "How the app is distributed: \"store\" (the default) for Google Play, \"internal\" for an APK to install directly."
+                          },
+                          "gradle_command": {
+                            "description": "Tasks and flags to pass to ./gradlew, such as \":app:bundleRelease\". Defaults to a task chosen from \"distribution\" and \"credentials\".",
+                            "type": [
+                              "number",
+                              "string"
+                            ],
+                            "markdownDescription": "Tasks and flags to pass to ./gradlew, such as \":app:bundleRelease\". Defaults to a task chosen from \"distribution\" and \"credentials\"."
+                          },
+                          "project_directory": {
+                            "description": "Directory that holds the Xcode project or the Gradle wrapper. Relative paths like \"./ios\" or \"ios\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile/ios\" are resolved from the repository root. Defaults to the app's base directory.",
+                            "type": [
+                              "number",
+                              "string"
+                            ],
+                            "markdownDescription": "Directory that holds the Xcode project or the Gradle wrapper. Relative paths like \"./ios\" or \"ios\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile/ios\" are resolved from the repository root. Defaults to the app's base directory."
+                          },
+                          "auto_increment": {
+                            "description": "When true, EAS sets the build number (the version code on Android) to one more than the larger of the number it stores for the app and the number in the project. When EAS stores no number yet and the project has 1, the build keeps 1. When false, the build keeps the number in the project. Defaults to true for \"distribution: store\" and to false for other builds.",
+                            "type": [
+                              "boolean",
+                              "string",
+                              "number"
+                            ],
+                            "markdownDescription": "When true, EAS sets the build number (the version code on Android) to one more than the larger of the number it stores for the app and the number in the project. When EAS stores no number yet and the project has 1, the build keeps 1. When false, the build keeps the number in the project. Defaults to true for \"distribution: store\" and to false for other builds."
+                          },
+                          "message": {
+                            "description": "Message attached to the build.",
+                            "type": [
+                              "number",
+                              "string"
+                            ],
+                            "markdownDescription": "Message attached to the build."
+                          },
+                          "keystore_name": {
+                            "description": "Name of the keystore stored on EAS that signs the build. Defaults to the default keystore of \"app_identifier\".",
+                            "type": [
+                              "number",
+                              "string"
+                            ],
+                            "markdownDescription": "Name of the keystore stored on EAS that signs the build. Defaults to the default keystore of \"app_identifier\"."
+                          },
+                          "credentials": {
+                            "default": "remote",
+                            "description": "\"remote\" (the default) signs the build with the keystore stored on EAS for \"app_identifier\". \"none\" leaves signing to the project.",
+                            "type": "string",
+                            "const": "remote",
+                            "markdownDescription": "\"remote\" (the default) signs the build with the keystore stored on EAS for \"app_identifier\". \"none\" leaves signing to the project."
+                          },
+                          "app_identifier": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Application ID of the app.",
+                            "markdownDescription": "Application ID of the app."
+                          }
+                        },
+                        "required": [
+                          "platform",
+                          "builder",
+                          "app_identifier"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "platform": {
+                            "type": "string",
+                            "const": "android",
+                            "description": "Platform to build for.",
+                            "markdownDescription": "Platform to build for."
+                          },
+                          "builder": {
+                            "type": "string",
+                            "const": "gradle",
+                            "description": "Builds a native project with Xcode or Gradle. The job takes its settings from these parameters and does not read eas.json.",
+                            "markdownDescription": "Builds a native project with Xcode or Gradle. The job takes its settings from these parameters and does not read eas.json."
+                          },
+                          "distribution": {
+                            "default": "store",
+                            "description": "How the app is distributed: \"store\" (the default) for Google Play, \"internal\" for an APK to install directly.",
+                            "type": "string",
+                            "enum": [
+                              "store",
+                              "internal"
+                            ],
+                            "markdownDescription": "How the app is distributed: \"store\" (the default) for Google Play, \"internal\" for an APK to install directly."
+                          },
+                          "gradle_command": {
+                            "description": "Tasks and flags to pass to ./gradlew, such as \":app:bundleRelease\". Defaults to a task chosen from \"distribution\" and \"credentials\".",
+                            "type": [
+                              "number",
+                              "string"
+                            ],
+                            "markdownDescription": "Tasks and flags to pass to ./gradlew, such as \":app:bundleRelease\". Defaults to a task chosen from \"distribution\" and \"credentials\"."
+                          },
+                          "project_directory": {
+                            "description": "Directory that holds the Xcode project or the Gradle wrapper. Relative paths like \"./ios\" or \"ios\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile/ios\" are resolved from the repository root. Defaults to the app's base directory.",
+                            "type": [
+                              "number",
+                              "string"
+                            ],
+                            "markdownDescription": "Directory that holds the Xcode project or the Gradle wrapper. Relative paths like \"./ios\" or \"ios\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile/ios\" are resolved from the repository root. Defaults to the app's base directory."
+                          },
+                          "auto_increment": {
+                            "description": "When true, EAS sets the build number (the version code on Android) to one more than the larger of the number it stores for the app and the number in the project. When EAS stores no number yet and the project has 1, the build keeps 1. When false, the build keeps the number in the project. Defaults to true for \"distribution: store\" and to false for other builds.",
+                            "type": [
+                              "boolean",
+                              "string",
+                              "number"
+                            ],
+                            "markdownDescription": "When true, EAS sets the build number (the version code on Android) to one more than the larger of the number it stores for the app and the number in the project. When EAS stores no number yet and the project has 1, the build keeps 1. When false, the build keeps the number in the project. Defaults to true for \"distribution: store\" and to false for other builds."
+                          },
+                          "message": {
+                            "description": "Message attached to the build.",
+                            "type": [
+                              "number",
+                              "string"
+                            ],
+                            "markdownDescription": "Message attached to the build."
+                          },
+                          "credentials": {
+                            "type": "string",
+                            "const": "none",
+                            "description": "\"remote\" (the default) signs the build with the keystore stored on EAS for \"app_identifier\". \"none\" leaves signing to the project.",
+                            "markdownDescription": "\"remote\" (the default) signs the build with the keystore stored on EAS for \"app_identifier\". \"none\" leaves signing to the project."
+                          },
+                          "app_identifier": {
+                            "description": "Application ID of the app.",
+                            "type": "string",
+                            "markdownDescription": "Application ID of the app."
+                          }
+                        },
+                        "required": [
+                          "platform",
+                          "builder",
+                          "credentials"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
                   }
-                },
-                "required": [
-                  "platform"
-                ],
-                "additionalProperties": false
+                ]
               },
               "env": {
                 "description": "Environment variables to provide to the job.",
@@ -1415,6 +1877,12 @@
                               },
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
+                            },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
                             },
                             "run": {
                               "not": {}
@@ -1578,6 +2046,12 @@
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
                             },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "run": {
                               "not": {}
                             },
@@ -1739,6 +2213,12 @@
                               },
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
+                            },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
                             },
                             "run": {
                               "not": {}
@@ -1902,6 +2382,12 @@
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
                             },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "run": {
                               "not": {}
                             },
@@ -2063,6 +2549,12 @@
                               },
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
+                            },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
                             },
                             "run": {
                               "not": {}
@@ -2226,6 +2718,12 @@
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
                             },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "run": {
                               "not": {}
                             },
@@ -2387,6 +2885,12 @@
                               },
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
+                            },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
                             },
                             "run": {
                               "not": {}
@@ -2550,6 +3054,12 @@
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
                             },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "run": {
                               "not": {}
                             },
@@ -2711,6 +3221,12 @@
                               },
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
+                            },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
                             },
                             "run": {
                               "not": {}
@@ -2874,6 +3390,12 @@
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
                             },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "run": {
                               "not": {}
                             },
@@ -3036,6 +3558,12 @@
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
                             },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "run": {
                               "not": {}
                             },
@@ -3053,6 +3581,342 @@
                       ]
                     },
                     "markdownDescription": "Steps to run after the update step."
+                  },
+                  "before_deploy": {
+                    "description": "Steps to run before the deploy step.",
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "description": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\".",
+                              "type": "string",
+                              "markdownDescription": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\"."
+                            },
+                            "if": {
+                              "description": "Expression that determines whether the step should run.",
+                              "type": "string",
+                              "markdownDescription": "Expression that determines whether the step should run."
+                            },
+                            "name": {
+                              "description": "Name of the step.",
+                              "type": "string",
+                              "markdownDescription": "Name of the step."
+                            },
+                            "working_directory": {
+                              "description": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root.",
+                              "type": "string",
+                              "markdownDescription": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root."
+                            },
+                            "env": {
+                              "description": "Additional environment variables to set for the step.",
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {
+                                "type": "string"
+                              },
+                              "markdownDescription": "Additional environment variables to set for the step."
+                            },
+                            "__metrics_id": {
+                              "type": "string"
+                            },
+                            "__hook_id": {
+                              "type": "string"
+                            },
+                            "run": {
+                              "type": "string",
+                              "description": "Shell script to run in the step.",
+                              "markdownDescription": "Shell script to run in the step."
+                            },
+                            "shell": {
+                              "description": "Shell to run the \"run\" command with.",
+                              "type": "string",
+                              "markdownDescription": "Shell to run the \"run\" command with."
+                            },
+                            "outputs": {
+                              "type": "array",
+                              "items": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "required": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "name"
+                                    ]
+                                  }
+                                ]
+                              }
+                            },
+                            "uses": {
+                              "not": {}
+                            },
+                            "with": {
+                              "not": {}
+                            }
+                          },
+                          "required": [
+                            "run"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "description": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\".",
+                              "type": "string",
+                              "markdownDescription": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\"."
+                            },
+                            "if": {
+                              "description": "Expression that determines whether the step should run.",
+                              "type": "string",
+                              "markdownDescription": "Expression that determines whether the step should run."
+                            },
+                            "name": {
+                              "description": "Name of the step.",
+                              "type": "string",
+                              "markdownDescription": "Name of the step."
+                            },
+                            "working_directory": {
+                              "description": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root.",
+                              "type": "string",
+                              "markdownDescription": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root."
+                            },
+                            "env": {
+                              "description": "Additional environment variables to set for the step.",
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {
+                                "type": "string"
+                              },
+                              "markdownDescription": "Additional environment variables to set for the step."
+                            },
+                            "__metrics_id": {
+                              "type": "string"
+                            },
+                            "__hook_id": {
+                              "type": "string"
+                            },
+                            "uses": {
+                              "type": "string",
+                              "description": "Name of the function to use for this step. See https://docs.expo.dev/custom-builds/schema/#built-in-eas-functions for available functions.",
+                              "markdownDescription": "Name of the function to use for this step. See https://docs.expo.dev/custom-builds/schema/#built-in-eas-functions for available functions."
+                            },
+                            "with": {
+                              "description": "Inputs to the function.",
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {},
+                              "markdownDescription": "Inputs to the function."
+                            },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "run": {
+                              "not": {}
+                            },
+                            "shell": {
+                              "not": {}
+                            },
+                            "outputs": {
+                              "not": {}
+                            }
+                          },
+                          "required": [
+                            "uses"
+                          ]
+                        }
+                      ]
+                    },
+                    "markdownDescription": "Steps to run before the deploy step."
+                  },
+                  "after_deploy": {
+                    "description": "Steps to run after the deploy step.",
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "description": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\".",
+                              "type": "string",
+                              "markdownDescription": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\"."
+                            },
+                            "if": {
+                              "description": "Expression that determines whether the step should run.",
+                              "type": "string",
+                              "markdownDescription": "Expression that determines whether the step should run."
+                            },
+                            "name": {
+                              "description": "Name of the step.",
+                              "type": "string",
+                              "markdownDescription": "Name of the step."
+                            },
+                            "working_directory": {
+                              "description": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root.",
+                              "type": "string",
+                              "markdownDescription": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root."
+                            },
+                            "env": {
+                              "description": "Additional environment variables to set for the step.",
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {
+                                "type": "string"
+                              },
+                              "markdownDescription": "Additional environment variables to set for the step."
+                            },
+                            "__metrics_id": {
+                              "type": "string"
+                            },
+                            "__hook_id": {
+                              "type": "string"
+                            },
+                            "run": {
+                              "type": "string",
+                              "description": "Shell script to run in the step.",
+                              "markdownDescription": "Shell script to run in the step."
+                            },
+                            "shell": {
+                              "description": "Shell to run the \"run\" command with.",
+                              "type": "string",
+                              "markdownDescription": "Shell to run the \"run\" command with."
+                            },
+                            "outputs": {
+                              "type": "array",
+                              "items": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "required": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "name"
+                                    ]
+                                  }
+                                ]
+                              }
+                            },
+                            "uses": {
+                              "not": {}
+                            },
+                            "with": {
+                              "not": {}
+                            }
+                          },
+                          "required": [
+                            "run"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "description": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\".",
+                              "type": "string",
+                              "markdownDescription": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\"."
+                            },
+                            "if": {
+                              "description": "Expression that determines whether the step should run.",
+                              "type": "string",
+                              "markdownDescription": "Expression that determines whether the step should run."
+                            },
+                            "name": {
+                              "description": "Name of the step.",
+                              "type": "string",
+                              "markdownDescription": "Name of the step."
+                            },
+                            "working_directory": {
+                              "description": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root.",
+                              "type": "string",
+                              "markdownDescription": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root."
+                            },
+                            "env": {
+                              "description": "Additional environment variables to set for the step.",
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {
+                                "type": "string"
+                              },
+                              "markdownDescription": "Additional environment variables to set for the step."
+                            },
+                            "__metrics_id": {
+                              "type": "string"
+                            },
+                            "__hook_id": {
+                              "type": "string"
+                            },
+                            "uses": {
+                              "type": "string",
+                              "description": "Name of the function to use for this step. See https://docs.expo.dev/custom-builds/schema/#built-in-eas-functions for available functions.",
+                              "markdownDescription": "Name of the function to use for this step. See https://docs.expo.dev/custom-builds/schema/#built-in-eas-functions for available functions."
+                            },
+                            "with": {
+                              "description": "Inputs to the function.",
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {},
+                              "markdownDescription": "Inputs to the function."
+                            },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "run": {
+                              "not": {}
+                            },
+                            "shell": {
+                              "not": {}
+                            },
+                            "outputs": {
+                              "not": {}
+                            }
+                          },
+                          "required": [
+                            "uses"
+                          ]
+                        }
+                      ]
+                    },
+                    "markdownDescription": "Steps to run after the deploy step."
                   }
                 },
                 "additionalProperties": false
@@ -3199,6 +4063,12 @@
                           },
                           "additionalProperties": {},
                           "markdownDescription": "Inputs to the function."
+                        },
+                        "__interpolable_inputs": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
                         },
                         "run": {
                           "not": {}
@@ -3531,6 +4401,12 @@
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
                             },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "run": {
                               "not": {}
                             },
@@ -3692,6 +4568,12 @@
                               },
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
+                            },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
                             },
                             "run": {
                               "not": {}
@@ -3855,6 +4737,12 @@
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
                             },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "run": {
                               "not": {}
                             },
@@ -4016,6 +4904,12 @@
                               },
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
+                            },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
                             },
                             "run": {
                               "not": {}
@@ -4179,6 +5073,12 @@
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
                             },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "run": {
                               "not": {}
                             },
@@ -4340,6 +5240,12 @@
                               },
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
+                            },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
                             },
                             "run": {
                               "not": {}
@@ -4503,6 +5409,12 @@
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
                             },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "run": {
                               "not": {}
                             },
@@ -4664,6 +5576,12 @@
                               },
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
+                            },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
                             },
                             "run": {
                               "not": {}
@@ -4827,6 +5745,12 @@
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
                             },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "run": {
                               "not": {}
                             },
@@ -4988,6 +5912,12 @@
                               },
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
+                            },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
                             },
                             "run": {
                               "not": {}
@@ -5151,6 +6081,12 @@
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
                             },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "run": {
                               "not": {}
                             },
@@ -5168,6 +6104,342 @@
                       ]
                     },
                     "markdownDescription": "Steps to run after the update step."
+                  },
+                  "before_deploy": {
+                    "description": "Steps to run before the deploy step.",
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "description": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\".",
+                              "type": "string",
+                              "markdownDescription": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\"."
+                            },
+                            "if": {
+                              "description": "Expression that determines whether the step should run.",
+                              "type": "string",
+                              "markdownDescription": "Expression that determines whether the step should run."
+                            },
+                            "name": {
+                              "description": "Name of the step.",
+                              "type": "string",
+                              "markdownDescription": "Name of the step."
+                            },
+                            "working_directory": {
+                              "description": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root.",
+                              "type": "string",
+                              "markdownDescription": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root."
+                            },
+                            "env": {
+                              "description": "Additional environment variables to set for the step.",
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {
+                                "type": "string"
+                              },
+                              "markdownDescription": "Additional environment variables to set for the step."
+                            },
+                            "__metrics_id": {
+                              "type": "string"
+                            },
+                            "__hook_id": {
+                              "type": "string"
+                            },
+                            "run": {
+                              "type": "string",
+                              "description": "Shell script to run in the step.",
+                              "markdownDescription": "Shell script to run in the step."
+                            },
+                            "shell": {
+                              "description": "Shell to run the \"run\" command with.",
+                              "type": "string",
+                              "markdownDescription": "Shell to run the \"run\" command with."
+                            },
+                            "outputs": {
+                              "type": "array",
+                              "items": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "required": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "name"
+                                    ]
+                                  }
+                                ]
+                              }
+                            },
+                            "uses": {
+                              "not": {}
+                            },
+                            "with": {
+                              "not": {}
+                            }
+                          },
+                          "required": [
+                            "run"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "description": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\".",
+                              "type": "string",
+                              "markdownDescription": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\"."
+                            },
+                            "if": {
+                              "description": "Expression that determines whether the step should run.",
+                              "type": "string",
+                              "markdownDescription": "Expression that determines whether the step should run."
+                            },
+                            "name": {
+                              "description": "Name of the step.",
+                              "type": "string",
+                              "markdownDescription": "Name of the step."
+                            },
+                            "working_directory": {
+                              "description": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root.",
+                              "type": "string",
+                              "markdownDescription": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root."
+                            },
+                            "env": {
+                              "description": "Additional environment variables to set for the step.",
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {
+                                "type": "string"
+                              },
+                              "markdownDescription": "Additional environment variables to set for the step."
+                            },
+                            "__metrics_id": {
+                              "type": "string"
+                            },
+                            "__hook_id": {
+                              "type": "string"
+                            },
+                            "uses": {
+                              "type": "string",
+                              "description": "Name of the function to use for this step. See https://docs.expo.dev/custom-builds/schema/#built-in-eas-functions for available functions.",
+                              "markdownDescription": "Name of the function to use for this step. See https://docs.expo.dev/custom-builds/schema/#built-in-eas-functions for available functions."
+                            },
+                            "with": {
+                              "description": "Inputs to the function.",
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {},
+                              "markdownDescription": "Inputs to the function."
+                            },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "run": {
+                              "not": {}
+                            },
+                            "shell": {
+                              "not": {}
+                            },
+                            "outputs": {
+                              "not": {}
+                            }
+                          },
+                          "required": [
+                            "uses"
+                          ]
+                        }
+                      ]
+                    },
+                    "markdownDescription": "Steps to run before the deploy step."
+                  },
+                  "after_deploy": {
+                    "description": "Steps to run after the deploy step.",
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "description": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\".",
+                              "type": "string",
+                              "markdownDescription": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\"."
+                            },
+                            "if": {
+                              "description": "Expression that determines whether the step should run.",
+                              "type": "string",
+                              "markdownDescription": "Expression that determines whether the step should run."
+                            },
+                            "name": {
+                              "description": "Name of the step.",
+                              "type": "string",
+                              "markdownDescription": "Name of the step."
+                            },
+                            "working_directory": {
+                              "description": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root.",
+                              "type": "string",
+                              "markdownDescription": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root."
+                            },
+                            "env": {
+                              "description": "Additional environment variables to set for the step.",
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {
+                                "type": "string"
+                              },
+                              "markdownDescription": "Additional environment variables to set for the step."
+                            },
+                            "__metrics_id": {
+                              "type": "string"
+                            },
+                            "__hook_id": {
+                              "type": "string"
+                            },
+                            "run": {
+                              "type": "string",
+                              "description": "Shell script to run in the step.",
+                              "markdownDescription": "Shell script to run in the step."
+                            },
+                            "shell": {
+                              "description": "Shell to run the \"run\" command with.",
+                              "type": "string",
+                              "markdownDescription": "Shell to run the \"run\" command with."
+                            },
+                            "outputs": {
+                              "type": "array",
+                              "items": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "required": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "name"
+                                    ]
+                                  }
+                                ]
+                              }
+                            },
+                            "uses": {
+                              "not": {}
+                            },
+                            "with": {
+                              "not": {}
+                            }
+                          },
+                          "required": [
+                            "run"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "description": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\".",
+                              "type": "string",
+                              "markdownDescription": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\"."
+                            },
+                            "if": {
+                              "description": "Expression that determines whether the step should run.",
+                              "type": "string",
+                              "markdownDescription": "Expression that determines whether the step should run."
+                            },
+                            "name": {
+                              "description": "Name of the step.",
+                              "type": "string",
+                              "markdownDescription": "Name of the step."
+                            },
+                            "working_directory": {
+                              "description": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root.",
+                              "type": "string",
+                              "markdownDescription": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root."
+                            },
+                            "env": {
+                              "description": "Additional environment variables to set for the step.",
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {
+                                "type": "string"
+                              },
+                              "markdownDescription": "Additional environment variables to set for the step."
+                            },
+                            "__metrics_id": {
+                              "type": "string"
+                            },
+                            "__hook_id": {
+                              "type": "string"
+                            },
+                            "uses": {
+                              "type": "string",
+                              "description": "Name of the function to use for this step. See https://docs.expo.dev/custom-builds/schema/#built-in-eas-functions for available functions.",
+                              "markdownDescription": "Name of the function to use for this step. See https://docs.expo.dev/custom-builds/schema/#built-in-eas-functions for available functions."
+                            },
+                            "with": {
+                              "description": "Inputs to the function.",
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {},
+                              "markdownDescription": "Inputs to the function."
+                            },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "run": {
+                              "not": {}
+                            },
+                            "shell": {
+                              "not": {}
+                            },
+                            "outputs": {
+                              "not": {}
+                            }
+                          },
+                          "required": [
+                            "uses"
+                          ]
+                        }
+                      ]
+                    },
+                    "markdownDescription": "Steps to run after the deploy step."
                   }
                 },
                 "additionalProperties": false
@@ -5327,13 +6599,22 @@
                     "markdownDescription": "Create a new production deployment."
                   },
                   "source_maps": {
-                    "description": "Upload source maps.",
+                    "description": "Upload server source maps.",
                     "type": [
                       "boolean",
                       "string",
                       "number"
                     ],
-                    "markdownDescription": "Upload source maps."
+                    "markdownDescription": "Upload server source maps."
+                  },
+                  "client_source_maps": {
+                    "description": "Export client source maps. They are published with the deployment unless a `before_deploy` hook step removes them.",
+                    "type": [
+                      "boolean",
+                      "string",
+                      "number"
+                    ],
+                    "markdownDescription": "Export client source maps. They are published with the deployment unless a `before_deploy` hook step removes them."
                   }
                 },
                 "additionalProperties": false
@@ -5484,6 +6765,12 @@
                               },
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
+                            },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
                             },
                             "run": {
                               "not": {}
@@ -5647,6 +6934,12 @@
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
                             },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "run": {
                               "not": {}
                             },
@@ -5809,6 +7102,12 @@
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
                             },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "run": {
                               "not": {}
                             },
@@ -5826,6 +7125,342 @@
                       ]
                     },
                     "markdownDescription": "Steps to run after the install_node_modules step."
+                  },
+                  "before_deploy": {
+                    "description": "Steps to run before the deploy step.",
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "description": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\".",
+                              "type": "string",
+                              "markdownDescription": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\"."
+                            },
+                            "if": {
+                              "description": "Expression that determines whether the step should run.",
+                              "type": "string",
+                              "markdownDescription": "Expression that determines whether the step should run."
+                            },
+                            "name": {
+                              "description": "Name of the step.",
+                              "type": "string",
+                              "markdownDescription": "Name of the step."
+                            },
+                            "working_directory": {
+                              "description": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root.",
+                              "type": "string",
+                              "markdownDescription": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root."
+                            },
+                            "env": {
+                              "description": "Additional environment variables to set for the step.",
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {
+                                "type": "string"
+                              },
+                              "markdownDescription": "Additional environment variables to set for the step."
+                            },
+                            "__metrics_id": {
+                              "type": "string"
+                            },
+                            "__hook_id": {
+                              "type": "string"
+                            },
+                            "run": {
+                              "type": "string",
+                              "description": "Shell script to run in the step.",
+                              "markdownDescription": "Shell script to run in the step."
+                            },
+                            "shell": {
+                              "description": "Shell to run the \"run\" command with.",
+                              "type": "string",
+                              "markdownDescription": "Shell to run the \"run\" command with."
+                            },
+                            "outputs": {
+                              "type": "array",
+                              "items": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "required": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "name"
+                                    ]
+                                  }
+                                ]
+                              }
+                            },
+                            "uses": {
+                              "not": {}
+                            },
+                            "with": {
+                              "not": {}
+                            }
+                          },
+                          "required": [
+                            "run"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "description": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\".",
+                              "type": "string",
+                              "markdownDescription": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\"."
+                            },
+                            "if": {
+                              "description": "Expression that determines whether the step should run.",
+                              "type": "string",
+                              "markdownDescription": "Expression that determines whether the step should run."
+                            },
+                            "name": {
+                              "description": "Name of the step.",
+                              "type": "string",
+                              "markdownDescription": "Name of the step."
+                            },
+                            "working_directory": {
+                              "description": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root.",
+                              "type": "string",
+                              "markdownDescription": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root."
+                            },
+                            "env": {
+                              "description": "Additional environment variables to set for the step.",
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {
+                                "type": "string"
+                              },
+                              "markdownDescription": "Additional environment variables to set for the step."
+                            },
+                            "__metrics_id": {
+                              "type": "string"
+                            },
+                            "__hook_id": {
+                              "type": "string"
+                            },
+                            "uses": {
+                              "type": "string",
+                              "description": "Name of the function to use for this step. See https://docs.expo.dev/custom-builds/schema/#built-in-eas-functions for available functions.",
+                              "markdownDescription": "Name of the function to use for this step. See https://docs.expo.dev/custom-builds/schema/#built-in-eas-functions for available functions."
+                            },
+                            "with": {
+                              "description": "Inputs to the function.",
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {},
+                              "markdownDescription": "Inputs to the function."
+                            },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "run": {
+                              "not": {}
+                            },
+                            "shell": {
+                              "not": {}
+                            },
+                            "outputs": {
+                              "not": {}
+                            }
+                          },
+                          "required": [
+                            "uses"
+                          ]
+                        }
+                      ]
+                    },
+                    "markdownDescription": "Steps to run before the deploy step."
+                  },
+                  "after_deploy": {
+                    "description": "Steps to run after the deploy step.",
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "description": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\".",
+                              "type": "string",
+                              "markdownDescription": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\"."
+                            },
+                            "if": {
+                              "description": "Expression that determines whether the step should run.",
+                              "type": "string",
+                              "markdownDescription": "Expression that determines whether the step should run."
+                            },
+                            "name": {
+                              "description": "Name of the step.",
+                              "type": "string",
+                              "markdownDescription": "Name of the step."
+                            },
+                            "working_directory": {
+                              "description": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root.",
+                              "type": "string",
+                              "markdownDescription": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root."
+                            },
+                            "env": {
+                              "description": "Additional environment variables to set for the step.",
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {
+                                "type": "string"
+                              },
+                              "markdownDescription": "Additional environment variables to set for the step."
+                            },
+                            "__metrics_id": {
+                              "type": "string"
+                            },
+                            "__hook_id": {
+                              "type": "string"
+                            },
+                            "run": {
+                              "type": "string",
+                              "description": "Shell script to run in the step.",
+                              "markdownDescription": "Shell script to run in the step."
+                            },
+                            "shell": {
+                              "description": "Shell to run the \"run\" command with.",
+                              "type": "string",
+                              "markdownDescription": "Shell to run the \"run\" command with."
+                            },
+                            "outputs": {
+                              "type": "array",
+                              "items": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "required": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "name"
+                                    ]
+                                  }
+                                ]
+                              }
+                            },
+                            "uses": {
+                              "not": {}
+                            },
+                            "with": {
+                              "not": {}
+                            }
+                          },
+                          "required": [
+                            "run"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "description": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\".",
+                              "type": "string",
+                              "markdownDescription": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\"."
+                            },
+                            "if": {
+                              "description": "Expression that determines whether the step should run.",
+                              "type": "string",
+                              "markdownDescription": "Expression that determines whether the step should run."
+                            },
+                            "name": {
+                              "description": "Name of the step.",
+                              "type": "string",
+                              "markdownDescription": "Name of the step."
+                            },
+                            "working_directory": {
+                              "description": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root.",
+                              "type": "string",
+                              "markdownDescription": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root."
+                            },
+                            "env": {
+                              "description": "Additional environment variables to set for the step.",
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {
+                                "type": "string"
+                              },
+                              "markdownDescription": "Additional environment variables to set for the step."
+                            },
+                            "__metrics_id": {
+                              "type": "string"
+                            },
+                            "__hook_id": {
+                              "type": "string"
+                            },
+                            "uses": {
+                              "type": "string",
+                              "description": "Name of the function to use for this step. See https://docs.expo.dev/custom-builds/schema/#built-in-eas-functions for available functions.",
+                              "markdownDescription": "Name of the function to use for this step. See https://docs.expo.dev/custom-builds/schema/#built-in-eas-functions for available functions."
+                            },
+                            "with": {
+                              "description": "Inputs to the function.",
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {},
+                              "markdownDescription": "Inputs to the function."
+                            },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "run": {
+                              "not": {}
+                            },
+                            "shell": {
+                              "not": {}
+                            },
+                            "outputs": {
+                              "not": {}
+                            }
+                          },
+                          "required": [
+                            "uses"
+                          ]
+                        }
+                      ]
+                    },
+                    "markdownDescription": "Steps to run after the deploy step."
                   }
                 },
                 "additionalProperties": false
@@ -6107,6 +7742,12 @@
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
                             },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "run": {
                               "not": {}
                             },
@@ -6269,6 +7910,12 @@
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
                             },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "run": {
                               "not": {}
                             },
@@ -6430,6 +8077,12 @@
                               },
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
+                            },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
                             },
                             "run": {
                               "not": {}
@@ -7063,6 +8716,12 @@
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
                             },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "run": {
                               "not": {}
                             },
@@ -7225,6 +8884,12 @@
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
                             },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "run": {
                               "not": {}
                             },
@@ -7386,6 +9051,12 @@
                               },
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
+                            },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
                             },
                             "run": {
                               "not": {}
@@ -7861,6 +9532,12 @@
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
                             },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "run": {
                               "not": {}
                             },
@@ -8023,6 +9700,12 @@
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
                             },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "run": {
                               "not": {}
                             },
@@ -8184,6 +9867,12 @@
                               },
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
+                            },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
                             },
                             "run": {
                               "not": {}
@@ -8703,6 +10392,12 @@
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
                             },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "run": {
                               "not": {}
                             },
@@ -8864,6 +10559,12 @@
                               },
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
+                            },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
                             },
                             "run": {
                               "not": {}
@@ -9027,6 +10728,12 @@
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
                             },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "run": {
                               "not": {}
                             },
@@ -9189,6 +10896,12 @@
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
                             },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "run": {
                               "not": {}
                             },
@@ -9350,6 +11063,12 @@
                               },
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
+                            },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
                             },
                             "run": {
                               "not": {}
@@ -9784,6 +11503,12 @@
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
                             },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "run": {
                               "not": {}
                             },
@@ -9946,6 +11671,12 @@
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
                             },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "run": {
                               "not": {}
                             },
@@ -10107,6 +11838,12 @@
                               },
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
+                            },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
                             },
                             "run": {
                               "not": {}
@@ -10451,6 +12188,12 @@
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
                             },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "run": {
                               "not": {}
                             },
@@ -10612,6 +12355,12 @@
                               },
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
+                            },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
                             },
                             "run": {
                               "not": {}
@@ -10775,6 +12524,12 @@
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
                             },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "run": {
                               "not": {}
                             },
@@ -10937,6 +12692,12 @@
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
                             },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "run": {
                               "not": {}
                             },
@@ -11098,6 +12859,12 @@
                               },
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
+                            },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
                             },
                             "run": {
                               "not": {}
@@ -11752,6 +13519,12 @@
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
                             },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "run": {
                               "not": {}
                             },
@@ -11914,6 +13687,12 @@
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
                             },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "run": {
                               "not": {}
                             },
@@ -12075,6 +13854,12 @@
                               },
                               "additionalProperties": {},
                               "markdownDescription": "Inputs to the function."
+                            },
+                            "__interpolable_inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
                             },
                             "run": {
                               "not": {}
@@ -13543,6 +15328,12 @@
                         "additionalProperties": {},
                         "markdownDescription": "Inputs to the function."
                       },
+                      "__interpolable_inputs": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
                       "run": {
                         "not": {}
                       },
@@ -13704,6 +15495,12 @@
                         },
                         "additionalProperties": {},
                         "markdownDescription": "Inputs to the function."
+                      },
+                      "__interpolable_inputs": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
                       },
                       "run": {
                         "not": {}
@@ -13867,6 +15664,12 @@
                         "additionalProperties": {},
                         "markdownDescription": "Inputs to the function."
                       },
+                      "__interpolable_inputs": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
                       "run": {
                         "not": {}
                       },
@@ -14028,6 +15831,12 @@
                         },
                         "additionalProperties": {},
                         "markdownDescription": "Inputs to the function."
+                      },
+                      "__interpolable_inputs": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
                       },
                       "run": {
                         "not": {}
@@ -14191,6 +16000,12 @@
                         "additionalProperties": {},
                         "markdownDescription": "Inputs to the function."
                       },
+                      "__interpolable_inputs": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
                       "run": {
                         "not": {}
                       },
@@ -14352,6 +16167,12 @@
                         },
                         "additionalProperties": {},
                         "markdownDescription": "Inputs to the function."
+                      },
+                      "__interpolable_inputs": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
                       },
                       "run": {
                         "not": {}
@@ -14515,6 +16336,12 @@
                         "additionalProperties": {},
                         "markdownDescription": "Inputs to the function."
                       },
+                      "__interpolable_inputs": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
                       "run": {
                         "not": {}
                       },
@@ -14676,6 +16503,12 @@
                         },
                         "additionalProperties": {},
                         "markdownDescription": "Inputs to the function."
+                      },
+                      "__interpolable_inputs": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
                       },
                       "run": {
                         "not": {}
@@ -14839,6 +16672,12 @@
                         "additionalProperties": {},
                         "markdownDescription": "Inputs to the function."
                       },
+                      "__interpolable_inputs": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
                       "run": {
                         "not": {}
                       },
@@ -15000,6 +16839,12 @@
                         },
                         "additionalProperties": {},
                         "markdownDescription": "Inputs to the function."
+                      },
+                      "__interpolable_inputs": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
                       },
                       "run": {
                         "not": {}
@@ -15163,6 +17008,12 @@
                         "additionalProperties": {},
                         "markdownDescription": "Inputs to the function."
                       },
+                      "__interpolable_inputs": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
                       "run": {
                         "not": {}
                       },
@@ -15180,6 +17031,342 @@
                 ]
               },
               "markdownDescription": "Steps to run after the update step."
+            },
+            "before_deploy": {
+              "description": "Steps to run before the deploy step.",
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "description": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\".",
+                        "type": "string",
+                        "markdownDescription": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\"."
+                      },
+                      "if": {
+                        "description": "Expression that determines whether the step should run.",
+                        "type": "string",
+                        "markdownDescription": "Expression that determines whether the step should run."
+                      },
+                      "name": {
+                        "description": "Name of the step.",
+                        "type": "string",
+                        "markdownDescription": "Name of the step."
+                      },
+                      "working_directory": {
+                        "description": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root.",
+                        "type": "string",
+                        "markdownDescription": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root."
+                      },
+                      "env": {
+                        "description": "Additional environment variables to set for the step.",
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "markdownDescription": "Additional environment variables to set for the step."
+                      },
+                      "__metrics_id": {
+                        "type": "string"
+                      },
+                      "__hook_id": {
+                        "type": "string"
+                      },
+                      "run": {
+                        "type": "string",
+                        "description": "Shell script to run in the step.",
+                        "markdownDescription": "Shell script to run in the step."
+                      },
+                      "shell": {
+                        "description": "Shell to run the \"run\" command with.",
+                        "type": "string",
+                        "markdownDescription": "Shell to run the \"run\" command with."
+                      },
+                      "outputs": {
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "required": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "name"
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "uses": {
+                        "not": {}
+                      },
+                      "with": {
+                        "not": {}
+                      }
+                    },
+                    "required": [
+                      "run"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "description": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\".",
+                        "type": "string",
+                        "markdownDescription": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\"."
+                      },
+                      "if": {
+                        "description": "Expression that determines whether the step should run.",
+                        "type": "string",
+                        "markdownDescription": "Expression that determines whether the step should run."
+                      },
+                      "name": {
+                        "description": "Name of the step.",
+                        "type": "string",
+                        "markdownDescription": "Name of the step."
+                      },
+                      "working_directory": {
+                        "description": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root.",
+                        "type": "string",
+                        "markdownDescription": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root."
+                      },
+                      "env": {
+                        "description": "Additional environment variables to set for the step.",
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "markdownDescription": "Additional environment variables to set for the step."
+                      },
+                      "__metrics_id": {
+                        "type": "string"
+                      },
+                      "__hook_id": {
+                        "type": "string"
+                      },
+                      "uses": {
+                        "type": "string",
+                        "description": "Name of the function to use for this step. See https://docs.expo.dev/custom-builds/schema/#built-in-eas-functions for available functions.",
+                        "markdownDescription": "Name of the function to use for this step. See https://docs.expo.dev/custom-builds/schema/#built-in-eas-functions for available functions."
+                      },
+                      "with": {
+                        "description": "Inputs to the function.",
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {},
+                        "markdownDescription": "Inputs to the function."
+                      },
+                      "__interpolable_inputs": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "run": {
+                        "not": {}
+                      },
+                      "shell": {
+                        "not": {}
+                      },
+                      "outputs": {
+                        "not": {}
+                      }
+                    },
+                    "required": [
+                      "uses"
+                    ]
+                  }
+                ]
+              },
+              "markdownDescription": "Steps to run before the deploy step."
+            },
+            "after_deploy": {
+              "description": "Steps to run after the deploy step.",
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "description": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\".",
+                        "type": "string",
+                        "markdownDescription": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\"."
+                      },
+                      "if": {
+                        "description": "Expression that determines whether the step should run.",
+                        "type": "string",
+                        "markdownDescription": "Expression that determines whether the step should run."
+                      },
+                      "name": {
+                        "description": "Name of the step.",
+                        "type": "string",
+                        "markdownDescription": "Name of the step."
+                      },
+                      "working_directory": {
+                        "description": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root.",
+                        "type": "string",
+                        "markdownDescription": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root."
+                      },
+                      "env": {
+                        "description": "Additional environment variables to set for the step.",
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "markdownDescription": "Additional environment variables to set for the step."
+                      },
+                      "__metrics_id": {
+                        "type": "string"
+                      },
+                      "__hook_id": {
+                        "type": "string"
+                      },
+                      "run": {
+                        "type": "string",
+                        "description": "Shell script to run in the step.",
+                        "markdownDescription": "Shell script to run in the step."
+                      },
+                      "shell": {
+                        "description": "Shell to run the \"run\" command with.",
+                        "type": "string",
+                        "markdownDescription": "Shell to run the \"run\" command with."
+                      },
+                      "outputs": {
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "required": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "name"
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "uses": {
+                        "not": {}
+                      },
+                      "with": {
+                        "not": {}
+                      }
+                    },
+                    "required": [
+                      "run"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "description": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\".",
+                        "type": "string",
+                        "markdownDescription": "ID of the step. Useful for later referencing the job's outputs. Example: step with id \"setup\" and an output \"platform\" will expose its value under \"steps.setup.outputs.platform\"."
+                      },
+                      "if": {
+                        "description": "Expression that determines whether the step should run.",
+                        "type": "string",
+                        "markdownDescription": "Expression that determines whether the step should run."
+                      },
+                      "name": {
+                        "description": "Name of the step.",
+                        "type": "string",
+                        "markdownDescription": "Name of the step."
+                      },
+                      "working_directory": {
+                        "description": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root.",
+                        "type": "string",
+                        "markdownDescription": "Working directory to run the step in. Relative paths like \"./assets\" or \"assets\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile\" are resolved from the repository root."
+                      },
+                      "env": {
+                        "description": "Additional environment variables to set for the step.",
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "markdownDescription": "Additional environment variables to set for the step."
+                      },
+                      "__metrics_id": {
+                        "type": "string"
+                      },
+                      "__hook_id": {
+                        "type": "string"
+                      },
+                      "uses": {
+                        "type": "string",
+                        "description": "Name of the function to use for this step. See https://docs.expo.dev/custom-builds/schema/#built-in-eas-functions for available functions.",
+                        "markdownDescription": "Name of the function to use for this step. See https://docs.expo.dev/custom-builds/schema/#built-in-eas-functions for available functions."
+                      },
+                      "with": {
+                        "description": "Inputs to the function.",
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {},
+                        "markdownDescription": "Inputs to the function."
+                      },
+                      "__interpolable_inputs": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "run": {
+                        "not": {}
+                      },
+                      "shell": {
+                        "not": {}
+                      },
+                      "outputs": {
+                        "not": {}
+                      }
+                    },
+                    "required": [
+                      "uses"
+                    ]
+                  }
+                ]
+              },
+              "markdownDescription": "Steps to run after the deploy step."
             }
           },
           "additionalProperties": false
