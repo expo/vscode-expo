@@ -14667,6 +14667,53 @@
                     },
                     "additionalProperties": false,
                     "markdownDescription": "What the agent may do on the account. The job token enforces these limits."
+                  },
+                  "mcp_servers": {
+                    "description": "Additional MCP servers the agent can use, keyed by server name. The agent may call the allowed tools of these servers without approval. The job fails when the agent cannot connect to one of them.",
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z0-9_-]+$"
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string",
+                          "format": "uri",
+                          "description": "The https:// URL of the server's streamable HTTP endpoint.",
+                          "markdownDescription": "The https:// URL of the server's streamable HTTP endpoint."
+                        },
+                        "headers": {
+                          "description": "HTTP headers to send with every request to the server.",
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "type": [
+                              "number",
+                              "string"
+                            ]
+                          },
+                          "markdownDescription": "HTTP headers to send with every request to the server."
+                        },
+                        "allowed_tools": {
+                          "description": "Names of the server's tools that the agent may call, as the server names them. The agent may call every tool of the server when omitted.",
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9._-]{1,128}$"
+                          },
+                          "markdownDescription": "Names of the server's tools that the agent may call, as the server names them. The agent may call every tool of the server when omitted."
+                        }
+                      },
+                      "required": [
+                        "url"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "markdownDescription": "Additional MCP servers the agent can use, keyed by server name. The agent may call the allowed tools of these servers without approval. The job fails when the agent cannot connect to one of them."
                   }
                 },
                 "required": [
