@@ -1316,8 +1316,8 @@
                           "builder": {
                             "type": "string",
                             "const": "xcode",
-                            "description": "Builds a native project with Xcode or Gradle. The job takes its settings from these parameters and does not read eas.json.",
-                            "markdownDescription": "Builds a native project with Xcode or Gradle. The job takes its settings from these parameters and does not read eas.json."
+                            "description": "Builds an Xcode project or a Gradle project. The job takes its settings from these parameters and does not read eas.json.",
+                            "markdownDescription": "Builds an Xcode project or a Gradle project. The job takes its settings from these parameters and does not read eas.json."
                           },
                           "xcode_scheme": {
                             "description": "Shared scheme to build. Defaults to the first by name of the shared schemes that build an application.",
@@ -1408,8 +1408,8 @@
                           "builder": {
                             "type": "string",
                             "const": "xcode",
-                            "description": "Builds a native project with Xcode or Gradle. The job takes its settings from these parameters and does not read eas.json.",
-                            "markdownDescription": "Builds a native project with Xcode or Gradle. The job takes its settings from these parameters and does not read eas.json."
+                            "description": "Builds an Xcode project or a Gradle project. The job takes its settings from these parameters and does not read eas.json.",
+                            "markdownDescription": "Builds an Xcode project or a Gradle project. The job takes its settings from these parameters and does not read eas.json."
                           },
                           "xcode_scheme": {
                             "description": "Shared scheme to build. Defaults to the first by name of the shared schemes that build an application.",
@@ -1509,8 +1509,8 @@
                           "builder": {
                             "type": "string",
                             "const": "xcode",
-                            "description": "Builds a native project with Xcode or Gradle. The job takes its settings from these parameters and does not read eas.json.",
-                            "markdownDescription": "Builds a native project with Xcode or Gradle. The job takes its settings from these parameters and does not read eas.json."
+                            "description": "Builds an Xcode project or a Gradle project. The job takes its settings from these parameters and does not read eas.json.",
+                            "markdownDescription": "Builds an Xcode project or a Gradle project. The job takes its settings from these parameters and does not read eas.json."
                           },
                           "xcode_scheme": {
                             "description": "Shared scheme to build. Defaults to the first by name of the shared schemes that build an application.",
@@ -1603,8 +1603,8 @@
                           "builder": {
                             "type": "string",
                             "const": "gradle",
-                            "description": "Builds a native project with Xcode or Gradle. The job takes its settings from these parameters and does not read eas.json.",
-                            "markdownDescription": "Builds a native project with Xcode or Gradle. The job takes its settings from these parameters and does not read eas.json."
+                            "description": "Builds an Xcode project or a Gradle project. The job takes its settings from these parameters and does not read eas.json.",
+                            "markdownDescription": "Builds an Xcode project or a Gradle project. The job takes its settings from these parameters and does not read eas.json."
                           },
                           "distribution": {
                             "default": "store",
@@ -1617,12 +1617,20 @@
                             "markdownDescription": "How the app is distributed: \"store\" (the default) for Google Play, \"internal\" for an APK to install directly."
                           },
                           "gradle_command": {
-                            "description": "Tasks and flags to pass to ./gradlew, such as \":app:bundleRelease\". Defaults to a task chosen from \"distribution\" and \"credentials\".",
+                            "description": "Tasks and flags to pass to ./gradlew, such as \":app:bundleRelease\". Defaults to \"bundleRelease\" for \"distribution: store\", to \"assembleRelease\" for \"distribution: internal\" with \"credentials: remote\", and to \"assembleDebug\" for \"distribution: internal\" with \"credentials: none\".",
                             "type": [
                               "number",
                               "string"
                             ],
-                            "markdownDescription": "Tasks and flags to pass to ./gradlew, such as \":app:bundleRelease\". Defaults to a task chosen from \"distribution\" and \"credentials\"."
+                            "markdownDescription": "Tasks and flags to pass to ./gradlew, such as \":app:bundleRelease\". Defaults to \"bundleRelease\" for \"distribution: store\", to \"assembleRelease\" for \"distribution: internal\" with \"credentials: remote\", and to \"assembleDebug\" for \"distribution: internal\" with \"credentials: none\"."
+                          },
+                          "application_archive_path": {
+                            "description": "Path or glob pattern of the .apk or .aab files that the build writes, relative to \"project_directory\", or from the repository root when it starts with \"/\". Needed when the project changes the build directory of Gradle. Defaults to every .apk and .aab file in a \"build/outputs\" directory under \"project_directory\".",
+                            "type": [
+                              "number",
+                              "string"
+                            ],
+                            "markdownDescription": "Path or glob pattern of the .apk or .aab files that the build writes, relative to \"project_directory\", or from the repository root when it starts with \"/\". Needed when the project changes the build directory of Gradle. Defaults to every .apk and .aab file in a \"build/outputs\" directory under \"project_directory\"."
                           },
                           "project_directory": {
                             "description": "Directory that holds the Xcode project or the Gradle wrapper. Relative paths like \"./ios\" or \"ios\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile/ios\" are resolved from the repository root. Defaults to the app's base directory.",
@@ -1690,8 +1698,8 @@
                           "builder": {
                             "type": "string",
                             "const": "gradle",
-                            "description": "Builds a native project with Xcode or Gradle. The job takes its settings from these parameters and does not read eas.json.",
-                            "markdownDescription": "Builds a native project with Xcode or Gradle. The job takes its settings from these parameters and does not read eas.json."
+                            "description": "Builds an Xcode project or a Gradle project. The job takes its settings from these parameters and does not read eas.json.",
+                            "markdownDescription": "Builds an Xcode project or a Gradle project. The job takes its settings from these parameters and does not read eas.json."
                           },
                           "distribution": {
                             "default": "store",
@@ -1704,12 +1712,20 @@
                             "markdownDescription": "How the app is distributed: \"store\" (the default) for Google Play, \"internal\" for an APK to install directly."
                           },
                           "gradle_command": {
-                            "description": "Tasks and flags to pass to ./gradlew, such as \":app:bundleRelease\". Defaults to a task chosen from \"distribution\" and \"credentials\".",
+                            "description": "Tasks and flags to pass to ./gradlew, such as \":app:bundleRelease\". Defaults to \"bundleRelease\" for \"distribution: store\", to \"assembleRelease\" for \"distribution: internal\" with \"credentials: remote\", and to \"assembleDebug\" for \"distribution: internal\" with \"credentials: none\".",
                             "type": [
                               "number",
                               "string"
                             ],
-                            "markdownDescription": "Tasks and flags to pass to ./gradlew, such as \":app:bundleRelease\". Defaults to a task chosen from \"distribution\" and \"credentials\"."
+                            "markdownDescription": "Tasks and flags to pass to ./gradlew, such as \":app:bundleRelease\". Defaults to \"bundleRelease\" for \"distribution: store\", to \"assembleRelease\" for \"distribution: internal\" with \"credentials: remote\", and to \"assembleDebug\" for \"distribution: internal\" with \"credentials: none\"."
+                          },
+                          "application_archive_path": {
+                            "description": "Path or glob pattern of the .apk or .aab files that the build writes, relative to \"project_directory\", or from the repository root when it starts with \"/\". Needed when the project changes the build directory of Gradle. Defaults to every .apk and .aab file in a \"build/outputs\" directory under \"project_directory\".",
+                            "type": [
+                              "number",
+                              "string"
+                            ],
+                            "markdownDescription": "Path or glob pattern of the .apk or .aab files that the build writes, relative to \"project_directory\", or from the repository root when it starts with \"/\". Needed when the project changes the build directory of Gradle. Defaults to every .apk and .aab file in a \"build/outputs\" directory under \"project_directory\"."
                           },
                           "project_directory": {
                             "description": "Directory that holds the Xcode project or the Gradle wrapper. Relative paths like \"./ios\" or \"ios\" are resolved from the app's base directory. Absolute paths like \"/apps/mobile/ios\" are resolved from the repository root. Defaults to the app's base directory.",
