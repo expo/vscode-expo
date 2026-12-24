@@ -4144,8 +4144,8 @@
                     }
                   ]
                 },
-                "description": "Custom build steps to run. If specified, they override custom build YAML config provided through eas.json.",
-                "markdownDescription": "Custom build steps to run. If specified, they override custom build YAML config provided through eas.json."
+                "description": "Steps to run in place of the default steps of the build. Use \"eas/build\" to run the default steps. With a build profile, they override the custom build YAML config provided through eas.json.",
+                "markdownDescription": "Steps to run in place of the default steps of the build. Use \"eas/build\" to run the default steps. With a build profile, they override the custom build YAML config provided through eas.json."
               },
               "outputs": {
                 "description": "Mapping from steps outputs to job outputs.",
